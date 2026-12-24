@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>News &amp; Events — Cornell DEBUT</title>
+  <meta name="description" content="News and upcoming events from Cornell DEBUT, Cornell University\'s Biomedical Engineering Project Team.">
+  <link rel="canonical" href="https://cornelldebut.org/news/">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-page="news">
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     NAVIGATION — identical on all 8 pages.
+     If you change it, copy this whole block into every page file.
+     The current tab highlights itself from <body data-page="..."> — no JS.
+     ══════════════════════════════════════════════════════════════════════ -->
+<nav>
+  <a href="/" class="nav-brand">
+    <img src="/static/DEBUT_LOGOS/DEBUT_MAIN_LOGO.png" alt="DEBUT Logo" class="nav-logo" width="300" height="300">
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" data-nav="home"          href="/">Home</a>
+    <a class="nav-link" data-nav="about"         href="/about/">About</a>
+    <a class="nav-link" data-nav="members"       href="/members/">Members</a>
+    <a class="nav-link" data-nav="alumni"        href="/alumni/">Alumni</a>
+    <a class="nav-link" data-nav="past-projects" href="/past-projects/">Past Projects</a>
+    <a class="nav-link" data-nav="apply"         href="/apply/">Apply</a>
+    <a class="nav-link" data-nav="sponsors"      href="/sponsors/">Sponsors</a>
+    <a class="nav-link" data-nav="news"          href="/news/">News &amp; Events</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="members-hero">
+    <div class="page-eyebrow">Biomedical Engineering Project Team</div>
+    <h1 class="page-title">News &amp; Events.</h1>
+    <p class="page-subtitle">The latest from Cornell DEBUT, and where to find us next.</p>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="news">News</button>
+    <button class="filter-btn" data-filter="event">Events</button>
+  </div>
+
+  <div id="news-container" class="news-list"></div>
+</div>
+
+<!-- To add or edit a post, open news/posts.js — not this file. -->
+<script src="/news/posts.js"></script>
+<script>
+(function () {
+  const container = document.getElementById("news-container");
+
+  // If posts.js has a typo the browser skips the whole file.
+  if (typeof posts === "undefined") {
+    container.innerHTML = `<p class="news-empty">Posts could not be loaded right now. Please check back soon.</p>`;
+    console.error("news/posts.js did not load — check it for a missing comma, quote or bracket.");
+    return;
+  }
+
+  // Lets post text contain characters like & and < safely.
+  const esc = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+  // Today as YYYY-MM-DD in the visitor's time zone, comparable to post dates.
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(n => String(n).padStart(2, "0")).join("-");
+
+  const formatDate = date => new Date(date + "T00:00:00")
+    .toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+  const isUpcoming = p => p.type === "event" && p.date >= today;
+
+  // Upcoming events first (soonest at the top), then everything else newest first.
+  const sorted = [...posts].sort((a, b) => {
+    if (isUpcoming(a) !== isUpcoming(b)) return isUpcoming(a) ? -1 : 1;
+    return isUpcoming(a) ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+  });
+
+  const renderPost = p => `
+    <article class="news-post">
+      ${p.img ? `<img class="news-img" loading="lazy" decoding="async" src="${esc(p.img)}" alt="${esc(p.imgAlt || "")}">` : ""}
+      <div class="news-meta">
+        <span class="news-type">${p.type === "event" ? "Event" : "News"}</span>
+        <time datetime="${esc(p.date)}">${formatDate(p.date)}</time>
+        ${isUpcoming(p) ? `<span class="news-upcoming">Upcoming</span>` : ""}
+      </div>
+      <h2 class="news-title">${esc(p.title)}</h2>
+      ${p.time || p.location
+        ? `<div class="news-where">${[p.time, p.location].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
+      ${(p.text || "").split(/\n\s*\n/).filter(t => t.trim())
+        .map(t => `<p class="news-text">${esc(t.trim())}</p>`).join("")}
+      ${p.link ? `<a class="news-link" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkText || "Learn more")} →</a>` : ""}
+    </article>`;
+
+  function show(filter) {
+    const visible = sorted.filter(p => filter === "all" || p.type === filter);
+    const label = { all: "posts", news: "news", event: "events" }[filter];
+    container.innerHTML = visible.length
+      ? visible.map(renderPost).join("")
+      : `<p class="news-empty">No ${label} yet. Check back soon!</p>`;
+  }
+
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      show(btn.dataset.filter);
+    });
+  });
+
+  show("all");
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     FOOTER — identical on all 8 pages. Copy to every file if changed.
+     ══════════════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-brand">Cornell DEBUT — Biomedical Engineering Project Team</div>
+  <div class="footer-links">
+    <a href="mailto:debut@cornell.edu" class="footer-link">debut@cornell.edu</a>
+    <a href="/apply/" class="footer-link">Apply</a>
+    <a href="https://instagram.com/cornelldebut" target="_blank" rel="noopener" class="footer-link">Instagram</a>
+  </div>
+  <div class="footer-copy">© 2026 Cornell DEBUT.</div>
+  <div class="footer-statements">
+    <a href="https://www.hr.cornell.edu/about/workplace-rights/equal-education-and-employment" target="_blank" rel="noopener" class="footer-statement-link">Equal Education and Employment</a>
+    <span class="footer-statement">This organization is a registered student organization of Cornell University.</span>
+  </div>
+</footer>
+
+<script src="/main.js"></script>
+
+</body>
+</html>

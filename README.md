@@ -17,6 +17,8 @@ debut-website/
 ├── past-projects/index.html    # Past projects      →  /past-projects
 ├── apply/index.html            # Apply page         →  /apply
 ├── sponsors/index.html         # Sponsors page      →  /sponsors
+├── news/index.html             # News & Events     →  /news
+├── news/posts.js               # The posts shown on News & Events
 ├── styles.css                  # All styles, organized by section
 ├── main.js                     # Roster filter, FAQ accordion
 ├── static/
@@ -38,8 +40,8 @@ found by search engines.
 1. **All paths start with `/`** — `/styles.css`, `/static/DEBUT_HEADSHOTS/x.jpg`,
    `/about/`. Never write `static/...` or `../static/...`; the leading slash is
    what makes the same markup work from every folder.
-2. **The `<nav>` and `<footer>` blocks are identical in all six files.** If you
-   change one, copy it into the other five. Both are marked with a comment
+2. **The `<nav>` and `<footer>` blocks are identical in all eight page files.** If
+   you change one, copy it into the other seven. Both are marked with a comment
    banner so they are easy to find.
 3. **Each page sets `<body data-page="...">`** — that is what highlights the
    correct nav tab. Don't remove it.
@@ -69,10 +71,23 @@ Then open <http://localhost:8137>.
 | Alumni | Headshot grid filterable by graduating class |
 | Apply | Application links, open/closed status badge, FAQ accordion |
 | Sponsors | Benefits, sponsorship tiers, sponsor form link |
+| News & Events | Posts filterable by news or events; upcoming events are shown first |
 
 ---
 
 ## How to Make Common Updates
+
+### Post to News & Events
+
+1. Open `news/posts.js` (on GitHub, click the pencil icon to edit in the browser)
+2. Copy the template from the top of the file, paste it between `const posts = [`
+   and `];`, and fill it in
+3. For a photo, upload it to `static/DEBUT_NEWS/` first and put its path in `img`
+4. Commit to `main`; the site updates once the deploy finishes
+
+The page sorts posts by date, so order in the file doesn't matter. An event is
+marked "Upcoming" until its date has passed. If the page says posts could not be
+loaded, `posts.js` has a typo, usually a missing comma or quote.
 
 ### Update member photos or names
 
@@ -130,7 +145,7 @@ Then update the application links — replace the `<span class="apply-pos-link">
 1. Copy an existing page folder (e.g. `about/`) to a new folder, e.g. `outreach/`
 2. Change `<title>`, the `description` meta tag, the `canonical` link, and
    `<body data-page="outreach">`
-3. Add the nav link to **all seven** existing pages plus the new one:
+3. Add the nav link to **all eight** existing pages plus the new one:
    ```html
    <a class="nav-link" data-nav="outreach" href="/outreach/">Outreach</a>
    ```
